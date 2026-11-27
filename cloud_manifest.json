@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "syncVersion": "20261127.145802",
-  "updatedAt": "2026-11-27T14:58:02.986083+08:00",
+  "syncVersion": "20261127.150311",
+  "updatedAt": "2026-11-27T15:03:11.847751+08:00",
   "masterSettings": {
     "enabled": true,
     "bilibiliEnabled": true,
@@ -33,9 +33,9 @@
   },
   "evolutionSnapshot": {
     "version": "2.0.0",
-    "generatedAt": "2026-11-27T06:58:02.723105+00:00",
-    "timestamp": 1795762682723,
-    "signatureHash": "82ebb7bd68f32439",
+    "generatedAt": "2026-11-27T07:02:35.141681+00:00",
+    "timestamp": 1795762955141,
+    "signatureHash": "928dfb7646664521",
     "sourceCount": 4,
     "biliCosmetics": [
       ".feed-card:has(.bili-video-card__info--ad)",
