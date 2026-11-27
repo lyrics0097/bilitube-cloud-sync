@@ -10,6 +10,7 @@
   'use strict';
 
   if (window.__bilitubeYtMainLoaded) return;
+  if (window.location && window.location.pathname && window.location.pathname.startsWith('/live_chat')) return;
   window.__bilitubeYtMainLoaded = true;
 
   const config = {
@@ -54,71 +55,51 @@
   let dialogCheckTimer = null;
   let expectedMainDuration = 0;
   let observedMoviePlayer = null;
-  let lastQualityLockedVideoId = '';
+  let observedLiveVideo = null;
+  let lastLiveCushionTime = 0;
   const learnedSkipSelectors = new Set();
 
-  function seedYouTubeHighQualityStorage() {
-    try {
-      const now = Date.now();
-      const exp = 2099999999999;
-      const qualityPayload = JSON.stringify({
-        data: JSON.stringify({ quality: 1080, previousQuality: 720 }),
-        expiration: exp,
-        creation: now
-      });
-      window.localStorage.setItem('yt-player-quality', qualityPayload);
-      window.sessionStorage.setItem('yt-player-quality', qualityPayload);
-      // Clean up any previously spoofed 50MB/s bandwidth entry that could cause buffering
-      const bwRaw = window.localStorage.getItem('yt-player-bandwidth');
-      if (bwRaw && bwRaw.includes('50000000')) {
-        window.localStorage.removeItem('yt-player-bandwidth');
-      }
-    } catch {
-      // Ignore storage access errors
-    }
-  }
-
-  seedYouTubeHighQualityStorage();
-
-  function enforceHighestPlayerQuality() {
+  function attachLiveStreamBufferCushion() {
     try {
       const player = document.getElementById('movie_player');
       if (!player) return;
-      if (
-        player.classList.contains('ad-showing') ||
-        player.classList.contains('ad-interrupting')
-      ) {
-        return;
-      }
-      if (typeof player.getAvailableQualityLevels !== 'function') {
-        return;
-      }
-      const levels = player.getAvailableQualityLevels();
-      if (!Array.isArray(levels) || levels.length === 0) return;
+      const video = player.querySelector('video.html5-main-video');
+      if (!video || observedLiveVideo === video) return;
+      observedLiveVideo = video;
 
-      let videoId = '';
-      try {
-        videoId =
-          (typeof player.getVideoData === 'function' &&
-            player.getVideoData()?.video_id) ||
-          new URLSearchParams(window.location.search).get('v') ||
-          window.location.pathname;
-      } catch {
-        videoId = window.location.href;
-      }
+      video.addEventListener('waiting', () => {
+        try {
+          if (!isActive()) return;
+          if (
+            player.classList.contains('ad-showing') ||
+            player.classList.contains('ad-interrupting')
+          ) {
+            return;
+          }
+          const isLive =
+            Boolean(
+              typeof player.getVideoData === 'function' &&
+                player.getVideoData()?.isLive
+            ) || Boolean(player.querySelector('.ytp-live'));
+          if (!isLive) return;
 
-      if (!videoId || videoId === lastQualityLockedVideoId) return;
+          const now = Date.now();
+          if (now - lastLiveCushionTime < 25000) return;
 
-      // Default to smooth 1080p (or 720p) instead of forcing heavy 4K/2K streams that choke proxy bandwidth
-      const preferredOrder = ['hd1080', 'hd720'];
-      const targetQuality = preferredOrder.find((q) => levels.includes(q));
-
-      if (targetQuality && typeof player.setPlaybackQuality === 'function') {
-        player.setPlaybackQuality(targetQuality);
-        lastQualityLockedVideoId = videoId;
-      }
+          if (video.buffered && video.buffered.length > 0 && video.currentTime > 8) {
+            const bufEnd = video.buffered.end(video.buffered.length - 1);
+            if (bufEnd - video.currentTime < 1.8) {
+              // Step back 4 seconds from Ultra-Low-Latency live edge to build proxy jitter cushion
+              video.currentTime = Math.max(0, video.currentTime - 4.0);
+              lastLiveCushionTime = now;
+            }
+          }
+        } catch {
+          // Ignore live buffer cushion errors
+        }
+      });
     } catch {
-      // Ignore player quality API errors
+      // Ignore video listener errors
     }
   }
 
@@ -461,7 +442,7 @@
     if (!isActive()) return;
     handleYouTubeVideoAd();
     bypassEnforcementDialog();
-    enforceHighestPlayerQuality();
+    attachLiveStreamBufferCushion();
   }
 
   function scheduleChecks() {
@@ -533,8 +514,6 @@
   window.addEventListener('yt-navigate-finish', () => {
     expectedMainDuration = 0;
     wasInAdState = false;
-    lastQualityLockedVideoId = '';
-    seedYouTubeHighQualityStorage();
     scheduleChecks();
   });
 

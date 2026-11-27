@@ -33,20 +33,33 @@
     '.bili-video-card__info--creative-ad',
     'a[href*="cm.bilibili.com"]',
     '#right-bottom-banner',
+    '.right-bottom-banner',
+    '#bannerAd',
+    '.strip-ad',
     '.video-page-special-card-small',
     '.video-page-special-card',
+    '.video-page-operator-card-small',
     '.video-page-game-card-small',
+    '.video-page-game-card',
+    '.video-card-ad-small',
+    '.vcd',
     '.bpx-player-cmd-dm-wrap',
+    '.bpx-player-Promote-wrap',
     '.floor-single-card',
     '.ad-report',
     '.ad-floor-exp',
     '.eva-banner',
-    '.slide-ad'
+    '#slide_ad',
+    '.slide-ad',
+    '.slide-ad-exp',
+    '#activity_vote',
+    '.activity-m-v1'
   ];
 
   const LIVE_INDICATOR_SELECTORS = [
     '.bili-live-card',
     '.bili-video-card__stats--live',
+    '.pop-live-small-mode',
     '.live-sidebar-shopping-cart',
     '.shopping-cart-module',
     '.shop-popover'
@@ -57,9 +70,11 @@
   const HEURISTIC_AD_HREF_PATTERNS = [
     'cm.bilibili.com',
     'game.bilibili.com',
+    '.biligame.com',
     'mall.bilibili.com',
     'show.bilibili.com',
-    'bilibili.com/blackboard/activity-'
+    'bilibili.com/blackboard/activity-',
+    'bilibili.com/blackboard/era/'
   ];
 
   const HEURISTIC_BADGE_TEXTS = ['广告', '推广', '商业推广', '创作推广', '赞助'];
@@ -343,6 +358,10 @@
       el.closest('.floor-single-card') ||
       el.closest('.bili-video-card') ||
       el.closest('.video-page-special-card-small') ||
+      el.closest('.video-page-operator-card-small') ||
+      el.closest('.video-page-game-card-small') ||
+      el.closest('.video-card-ad-small') ||
+      el.closest('.video-page-card-small') ||
       el.closest('[class*="feed-card"]') ||
       el.closest('[class*="video-card"]') ||
       el

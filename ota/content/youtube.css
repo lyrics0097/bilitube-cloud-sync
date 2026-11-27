@@ -25,7 +25,11 @@ html:not([data-bilitube-yt-enabled="false"]) :is(
   #movie_player .ytp-right-controls #startSegmentButton,
   #movie_player .ytp-right-controls #cancelSegmentButton,
   #movie_player .ytp-right-controls #deleteButton,
-  #movie_player .ytp-right-controls #submitButton
+  #movie_player .ytp-right-controls #submitButton,
+  #cinematics,
+  .ytp-cinematic-container,
+  #reaction-control-panel-overlay,
+  yt-reaction-control-panel-overlay-view-model
 ) {
   display: none !important;
   visibility: hidden !important;

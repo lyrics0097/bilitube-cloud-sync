@@ -37,6 +37,7 @@
     '/x/web-interface/index/top/feed/rcmd',
     '/x/web-interface/archive/related',
     '/x/web-interface/wbi/playpage',
+    '/x/web-interface/wbi/view/detail',
     '/x/player/wbi/v2',
     '/x/web-interface/view'
   ];
@@ -344,6 +345,14 @@
           delete data.elec_full_new;
           delete data.elec;
         }
+        if (data.spec) {
+          removedCount += 1;
+          data.spec = null;
+        }
+        if (data.View && typeof data.View === 'object' && data.View.spec) {
+          removedCount += 1;
+          data.View.spec = null;
+        }
       }
     }
 
@@ -495,6 +504,10 @@
       }
       if (state.elecFullNew) {
         delete state.elecFullNew;
+      }
+      if (state.spec) {
+        removedCount += 1;
+        state.spec = null;
       }
       if (Array.isArray(state.related)) {
         const before = state.related.length;

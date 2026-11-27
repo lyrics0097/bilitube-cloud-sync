@@ -7,6 +7,7 @@
   'use strict';
 
   if (window.__bilitubeYtIsolatedLoaded) return;
+  if (window.location && window.location.pathname && window.location.pathname.startsWith('/live_chat')) return;
   window.__bilitubeYtIsolatedLoaded = true;
 
   const DEFAULT_SETTINGS = {
